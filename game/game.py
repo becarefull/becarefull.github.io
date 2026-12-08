@@ -1,5 +1,7 @@
+import json
 import math
 import random
+from pathlib import Path
 
 import pygame
 
@@ -12,6 +14,7 @@ WHITE = (255, 255, 255)
 GOOD_DONER = (222, 187, 132)
 POISONED_DONER = (176, 75, 82)
 PLAYER_COLOR = (126, 143, 196)
+HIGH_SCORE_PATH = Path(__file__).with_name("high_score.json")
 
 
 class Doner:
@@ -52,6 +55,24 @@ def reset_game():
     return player, [], 0, 3, False
 
 
+def load_high_score():
+    try:
+        saved_data = json.loads(HIGH_SCORE_PATH.read_text(encoding="utf-8"))
+        return max(0, int(saved_data.get("high_score", 0)))
+    except (OSError, ValueError, TypeError, AttributeError):
+        return 0
+
+
+def save_high_score(score):
+    try:
+        HIGH_SCORE_PATH.write_text(
+            json.dumps({"high_score": score}, indent=2),
+            encoding="utf-8",
+        )
+    except OSError as error:
+        print(f"Could not save high score: {error}")
+
+
 def main():
     pygame.init()
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
@@ -61,6 +82,9 @@ def main():
     large_font = pygame.font.Font(None, 64)
 
     player, doners, score, lives, game_over = reset_game()
+    high_score = load_high_score()
+    new_high_score = False
+    game_started = False
     running = True
     last_spawn = pygame.time.get_ticks()
     sick_until = 0
@@ -75,12 +99,17 @@ def main():
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     running = False
+                elif not game_started and event.key in (pygame.K_RETURN, pygame.K_SPACE):
+                    player, doners, score, lives, game_over = reset_game()
+                    game_started = True
+                    last_spawn = now
                 elif game_over and event.key == pygame.K_r:
                     player, doners, score, lives, game_over = reset_game()
+                    new_high_score = False
                     last_spawn = now
                     sick_until = 0
 
-        if not game_over:
+        if game_started and not game_over:
             difficulty = score // 50
             keys = pygame.key.get_pressed()
             if keys[pygame.K_LEFT] or keys[pygame.K_a]:
@@ -105,6 +134,10 @@ def main():
                         sick_until = now + 950
                     else:
                         score += 10
+                        if score > high_score:
+                            high_score = score
+                            new_high_score = True
+                            save_high_score(high_score)
                     doners.remove(doner)
                 elif doner.rect.top > HEIGHT:
                     doners.remove(doner)
@@ -118,6 +151,8 @@ def main():
 
         pygame.draw.rect(screen, (38, 40, 54), (0, 0, WIDTH, 76))
         screen.blit(font.render(f"Score: {score}", True, WHITE), (24, 23))
+        high_score_text = font.render(f"Best: {high_score}", True, WHITE)
+        screen.blit(high_score_text, (172, 23))
         screen.blit(font.render(f"Lives: {lives}", True, WHITE), (WIDTH - 124, 23))
         difficulty = score // 50
         level_text = font.render(f"Level: {difficulty + 1}", True, WHITE)
@@ -127,16 +162,32 @@ def main():
             draw_doner(screen, doner)
         draw_player(screen, player, now < sick_until)
 
-        if game_over:
+        if not game_started:
+            overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+            overlay.fill((20, 22, 32, 215))
+            screen.blit(overlay, (0, 0))
+            title = large_font.render("DON'T EAT THE POISONED DONER", True, WHITE)
+            prompt = font.render("Press Enter or Space to start", True, WHITE)
+            controls = font.render("Move: Left / Right arrows or A / D", True, WHITE)
+            best = font.render(f"High score: {high_score}", True, WHITE)
+            screen.blit(title, title.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 75)))
+            screen.blit(controls, controls.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 15)))
+            screen.blit(best, best.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 25)))
+            screen.blit(prompt, prompt.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 85)))
+        elif game_over:
             overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
             overlay.fill((20, 22, 32, 190))
             screen.blit(overlay, (0, 0))
             title = large_font.render("GAME OVER", True, WHITE)
             final_score = font.render(f"Final score: {score}", True, WHITE)
+            record = font.render(f"High score: {high_score}", True, WHITE)
+            new_record = font.render("NEW HIGH SCORE!" if new_high_score else "", True, WHITE)
             restart = font.render("Press R to play again  |  Esc to quit", True, WHITE)
             screen.blit(title, title.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 50)))
-            screen.blit(final_score, final_score.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 5)))
-            screen.blit(restart, restart.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 48)))
+            screen.blit(final_score, final_score.get_rect(center=(WIDTH // 2, HEIGHT // 2)))
+            screen.blit(record, record.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 36)))
+            screen.blit(new_record, new_record.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 68)))
+            screen.blit(restart, restart.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 108)))
 
         pygame.display.flip()
 

@@ -1,0 +1,4 @@
+game/high_score.json
+game/__pycache__/
+__pycache__/
+*.py[cod]
