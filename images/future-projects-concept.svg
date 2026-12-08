@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 600" role="img" aria-labelledby="title description">
+  <title id="title">Future project ideas illustration</title>
+  <desc id="description">Three illustrative panels represent possible future interests in game prototypes, Python tools, and web projects.</desc>
+  <rect width="1280" height="600" fill="#252837"/>
+  <rect x="28" y="28" width="1224" height="544" rx="8" fill="#343849" stroke="#7784b2" stroke-width="3"/>
+  <g transform="translate(94 94)">
+    <rect width="324" height="412" rx="6" fill="#2e3141" stroke="#59617e" stroke-width="2"/>
+    <rect x="34" y="38" width="256" height="190" rx="5" fill="#3e4358"/>
+    <path d="M84 161h34l24-52 31 81 30-60 25 31h30" fill="none" stroke="#aeb8df" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="82" cy="82" r="16" fill="#6979b2"/>
+    <text x="162" y="292" text-anchor="middle" fill="#fff" font-family="Arial, sans-serif" font-size="26" font-weight="700">GAME PROTOTYPES</text>
+    <text x="162" y="334" text-anchor="middle" fill="#cbd1e7" font-family="Arial, sans-serif" font-size="19">mechanics and play</text>
+  </g>
+  <g transform="translate(478 94)">
+    <rect width="324" height="412" rx="6" fill="#2e3141" stroke="#59617e" stroke-width="2"/>
+    <rect x="34" y="38" width="256" height="190" rx="5" fill="#3e4358"/>
+    <path d="M104 88 64 132l40 44M220 88l40 44-40 44M190 70l-50 125" fill="none" stroke="#aeb8df" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="162" y="292" text-anchor="middle" fill="#fff" font-family="Arial, sans-serif" font-size="26" font-weight="700">PYTHON TOOLS</text>
+    <text x="162" y="334" text-anchor="middle" fill="#cbd1e7" font-family="Arial, sans-serif" font-size="19">small useful utilities</text>
+  </g>
+  <g transform="translate(862 94)">
+    <rect width="324" height="412" rx="6" fill="#2e3141" stroke="#59617e" stroke-width="2"/>
+    <rect x="34" y="38" width="256" height="190" rx="5" fill="#3e4358"/>
+    <rect x="70" y="78" width="184" height="112" rx="4" fill="#2e3141" stroke="#aeb8df" stroke-width="5"/>
+    <path d="M70 111h184M130 112v78" stroke="#aeb8df" stroke-width="4"/>
+    <circle cx="90" cy="95" r="4" fill="#fff"/>
+    <circle cx="106" cy="95" r="4" fill="#fff"/>
+    <text x="162" y="292" text-anchor="middle" fill="#fff" font-family="Arial, sans-serif" font-size="26" font-weight="700">WEB PROJECTS</text>
+    <text x="162" y="334" text-anchor="middle" fill="#cbd1e7" font-family="Arial, sans-serif" font-size="19">responsive experiences</text>
+  </g>
+  <text x="640" y="548" text-anchor="middle" fill="#cbd1e7" font-family="Arial, sans-serif" font-size="16" letter-spacing="3">ILLUSTRATIVE IDEAS - NOT COMPLETED PROJECTS</text>
+</svg>
