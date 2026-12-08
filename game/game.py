@@ -1,3 +1,4 @@
+import math
 import random
 
 import pygame
@@ -20,13 +21,19 @@ class Doner:
         self.speed = 190
 
 
-def draw_player(surface, rect):
+def draw_player(surface, rect, sick=False):
     pygame.draw.ellipse(surface, (28, 30, 42), (rect.x + 8, rect.bottom - 8, rect.width - 16, 16))
     pygame.draw.rect(surface, PLAYER_COLOR, rect, border_radius=14)
-    pygame.draw.circle(surface, (226, 229, 239), (rect.centerx, rect.y + 4), 22)
+    face_color = (198, 226, 191) if sick else (226, 229, 239)
+    pygame.draw.circle(surface, face_color, (rect.centerx, rect.y + 4), 22)
     pygame.draw.circle(surface, BACKGROUND, (rect.centerx - 8, rect.y + 2), 3)
     pygame.draw.circle(surface, BACKGROUND, (rect.centerx + 8, rect.y + 2), 3)
-    pygame.draw.arc(surface, BACKGROUND, (rect.centerx - 8, rect.y + 8, 16, 8), 3.14, 6.28, 2)
+    if sick:
+        pulse = round(3 + 2 * math.sin(pygame.time.get_ticks() / 90))
+        pygame.draw.circle(surface, (127, 180, 118), (rect.centerx, rect.y + 4), 28 + pulse, 3)
+        pygame.draw.arc(surface, BACKGROUND, (rect.centerx - 8, rect.y + 12, 16, 8), 3.14, 6.28, 2)
+    else:
+        pygame.draw.arc(surface, BACKGROUND, (rect.centerx - 8, rect.y + 8, 16, 8), 3.14, 6.28, 2)
 
 
 def draw_doner(surface, doner):
@@ -56,6 +63,7 @@ def main():
     player, doners, score, lives, game_over = reset_game()
     running = True
     last_spawn = pygame.time.get_ticks()
+    sick_until = 0
 
     while running:
         delta_time = clock.tick(FPS) / 1000
@@ -70,8 +78,10 @@ def main():
                 elif game_over and event.key == pygame.K_r:
                     player, doners, score, lives, game_over = reset_game()
                     last_spawn = now
+                    sick_until = 0
 
         if not game_over:
+            difficulty = score // 50
             keys = pygame.key.get_pressed()
             if keys[pygame.K_LEFT] or keys[pygame.K_a]:
                 player.x -= round(360 * delta_time)
@@ -79,9 +89,12 @@ def main():
                 player.x += round(360 * delta_time)
             player.clamp_ip(screen.get_rect())
 
-            if now - last_spawn >= 850:
+            spawn_interval = max(320, 850 - difficulty * 70)
+            if now - last_spawn >= spawn_interval:
                 x = random.randint(24, WIDTH - 78)
-                doners.append(Doner(x, -42, random.random() < 0.28))
+                doner = Doner(x, -42, random.random() < 0.28)
+                doner.speed += difficulty * 24
+                doners.append(doner)
                 last_spawn = now
 
             for doner in doners[:]:
@@ -89,6 +102,7 @@ def main():
                 if player.colliderect(doner.rect):
                     if doner.poisoned:
                         lives -= 1
+                        sick_until = now + 950
                     else:
                         score += 10
                     doners.remove(doner)
@@ -105,10 +119,13 @@ def main():
         pygame.draw.rect(screen, (38, 40, 54), (0, 0, WIDTH, 76))
         screen.blit(font.render(f"Score: {score}", True, WHITE), (24, 23))
         screen.blit(font.render(f"Lives: {lives}", True, WHITE), (WIDTH - 124, 23))
+        difficulty = score // 50
+        level_text = font.render(f"Level: {difficulty + 1}", True, WHITE)
+        screen.blit(level_text, level_text.get_rect(center=(WIDTH // 2, 38)))
 
         for doner in doners:
             draw_doner(screen, doner)
-        draw_player(screen, player)
+        draw_player(screen, player, now < sick_until)
 
         if game_over:
             overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)

@@ -2,7 +2,7 @@
 
 A small arcade game made with Python and Pygame. Move left and right to catch good doners and avoid poisoned ones.
 
-## Run V1
+## Run the game
 
 From the repository root:
 
@@ -13,6 +13,10 @@ python game/game.py
 
 Use the left/right arrow keys or A/D to move. A good doner adds 10 points. Touching a poisoned doner costs one life. Press R to restart after Game Over, or Esc to quit.
 
-## Versions
+## Version history
 
-The Git tags `v1`, `v2`, and `v3` mark the three project milestones. Each tag points to the matching version's `game/game.py`.
+- **V1:** Player movement, falling good and poisoned doners, score, lives, and Game Over/restart.
+- **V2:** Doners fall faster and spawn more frequently as score increases; a short pulsing sick animation follows poisoned-doner collisions.
+- **V3:** High-score persistence and a dedicated start screen are added.
+
+The Git tags `v1`, `v2`, and `v3` mark these milestones. Each tag points to the matching version's `game/game.py`.
