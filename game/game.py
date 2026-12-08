@@ -1,0 +1,130 @@
+import random
+
+import pygame
+
+
+WIDTH = 800
+HEIGHT = 600
+FPS = 60
+BACKGROUND = (46, 49, 65)
+WHITE = (255, 255, 255)
+GOOD_DONER = (222, 187, 132)
+POISONED_DONER = (176, 75, 82)
+PLAYER_COLOR = (126, 143, 196)
+
+
+class Doner:
+    def __init__(self, x, y, poisoned):
+        self.rect = pygame.Rect(x, y, 54, 38)
+        self.poisoned = poisoned
+        self.speed = 190
+
+
+def draw_player(surface, rect):
+    pygame.draw.ellipse(surface, (28, 30, 42), (rect.x + 8, rect.bottom - 8, rect.width - 16, 16))
+    pygame.draw.rect(surface, PLAYER_COLOR, rect, border_radius=14)
+    pygame.draw.circle(surface, (226, 229, 239), (rect.centerx, rect.y + 4), 22)
+    pygame.draw.circle(surface, BACKGROUND, (rect.centerx - 8, rect.y + 2), 3)
+    pygame.draw.circle(surface, BACKGROUND, (rect.centerx + 8, rect.y + 2), 3)
+    pygame.draw.arc(surface, BACKGROUND, (rect.centerx - 8, rect.y + 8, 16, 8), 3.14, 6.28, 2)
+
+
+def draw_doner(surface, doner):
+    color = POISONED_DONER if doner.poisoned else GOOD_DONER
+    pygame.draw.rect(surface, (238, 224, 199), doner.rect, border_radius=12)
+    filling = pygame.Rect(doner.rect.x + 5, doner.rect.y + 8, doner.rect.width - 10, 22)
+    pygame.draw.rect(surface, color, filling, border_radius=8)
+    pygame.draw.line(surface, (249, 235, 208), (filling.x + 7, filling.y + 7), (filling.right - 7, filling.y + 7), 3)
+    if doner.poisoned:
+        pygame.draw.line(surface, WHITE, (doner.rect.centerx - 6, doner.rect.centery - 6), (doner.rect.centerx + 6, doner.rect.centery + 6), 3)
+        pygame.draw.line(surface, WHITE, (doner.rect.centerx + 6, doner.rect.centery - 6), (doner.rect.centerx - 6, doner.rect.centery + 6), 3)
+
+
+def reset_game():
+    player = pygame.Rect(WIDTH // 2 - 48, HEIGHT - 88, 96, 58)
+    return player, [], 0, 3, False
+
+
+def main():
+    pygame.init()
+    screen = pygame.display.set_mode((WIDTH, HEIGHT))
+    pygame.display.set_caption("Don't Eat the Poisoned Doner - V1")
+    clock = pygame.time.Clock()
+    font = pygame.font.Font(None, 32)
+    large_font = pygame.font.Font(None, 64)
+
+    player, doners, score, lives, game_over = reset_game()
+    running = True
+    last_spawn = pygame.time.get_ticks()
+
+    while running:
+        delta_time = clock.tick(FPS) / 1000
+        now = pygame.time.get_ticks()
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    running = False
+                elif game_over and event.key == pygame.K_r:
+                    player, doners, score, lives, game_over = reset_game()
+                    last_spawn = now
+
+        if not game_over:
+            keys = pygame.key.get_pressed()
+            if keys[pygame.K_LEFT] or keys[pygame.K_a]:
+                player.x -= round(360 * delta_time)
+            if keys[pygame.K_RIGHT] or keys[pygame.K_d]:
+                player.x += round(360 * delta_time)
+            player.clamp_ip(screen.get_rect())
+
+            if now - last_spawn >= 850:
+                x = random.randint(24, WIDTH - 78)
+                doners.append(Doner(x, -42, random.random() < 0.28))
+                last_spawn = now
+
+            for doner in doners[:]:
+                doner.rect.y += round(doner.speed * delta_time)
+                if player.colliderect(doner.rect):
+                    if doner.poisoned:
+                        lives -= 1
+                    else:
+                        score += 10
+                    doners.remove(doner)
+                elif doner.rect.top > HEIGHT:
+                    doners.remove(doner)
+
+            if lives <= 0:
+                game_over = True
+
+        screen.fill(BACKGROUND)
+        for lane_x in (200, 400, 600):
+            pygame.draw.line(screen, (67, 71, 91), (lane_x, 92), (lane_x, HEIGHT - 24), 2)
+
+        pygame.draw.rect(screen, (38, 40, 54), (0, 0, WIDTH, 76))
+        screen.blit(font.render(f"Score: {score}", True, WHITE), (24, 23))
+        screen.blit(font.render(f"Lives: {lives}", True, WHITE), (WIDTH - 124, 23))
+
+        for doner in doners:
+            draw_doner(screen, doner)
+        draw_player(screen, player)
+
+        if game_over:
+            overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+            overlay.fill((20, 22, 32, 190))
+            screen.blit(overlay, (0, 0))
+            title = large_font.render("GAME OVER", True, WHITE)
+            final_score = font.render(f"Final score: {score}", True, WHITE)
+            restart = font.render("Press R to play again  |  Esc to quit", True, WHITE)
+            screen.blit(title, title.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 50)))
+            screen.blit(final_score, final_score.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 5)))
+            screen.blit(restart, restart.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 48)))
+
+        pygame.display.flip()
+
+    pygame.quit()
+
+
+if __name__ == "__main__":
+    main()
